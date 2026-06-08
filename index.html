@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>360 Ghar — AI Property Search</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+:root{
+  --navy:#0f2044;--navy-mid:#1a3460;--navy-light:#e8edf5;
+  --gold:#b8912a;--gold-light:#f7f0e0;--gold-bright:#d4a843;
+  --cream:#f0ebe0;--cream-dark:#e8e0d0;
+  --text:#0f2044;--text-muted:#5a6a85;--text-light:#8a9ab5;
+  --card:#ffffff;--border:#e2d9c8;--border-strong:#c8bda8;
+  --radius:12px;--shadow:0 2px 16px rgba(15,32,68,0.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);min-height:100vh}
+
+/* Header */
+.header{background:var(--navy);padding:16px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.logo{font-family:'Cormorant Garamond',serif;font-size:24px;color:#fff;letter-spacing:0.02em;font-weight:600}
+.logo span{color:var(--gold-bright)}
+.logo-tag{font-size:11px;color:rgba(255,255,255,0.45);font-weight:400;margin-left:10px;letter-spacing:0.08em;text-transform:uppercase}
+
+/* Main */
+.main{max-width:1160px;margin:0 auto;padding:40px 24px}
+
+/* Hero */
+.search-hero{text-align:center;margin-bottom:36px}
+.search-hero h1{font-family:'Cormorant Garamond',serif;font-size:38px;color:var(--navy);margin-bottom:28px;line-height:1.2;font-weight:600;letter-spacing:-0.02em}
+.search-hero h1 em{color:var(--gold);font-style:normal}
+.search-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);max-width:820px;margin:0 auto}
+.search-row{display:flex;gap:10px;align-items:center}
+.search-input{flex:1;border:1px solid var(--border);border-radius:8px;padding:12px 16px;font-size:15px;font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);outline:none;transition:border-color 0.2s}
+.search-input:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(15,32,68,0.08)}
+.search-input::placeholder{color:var(--text-light)}
+.btn{border:1px solid var(--border);border-radius:8px;padding:11px 20px;font-size:14px;font-family:'DM Sans',sans-serif;cursor:pointer;background:var(--card);color:var(--text);display:inline-flex;align-items:center;gap:7px;transition:all 0.15s;font-weight:500;letter-spacing:0.01em}
+.btn:hover{background:var(--cream);border-color:var(--border-strong)}
+.btn:active{transform:scale(0.98)}
+.btn-primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn-primary:hover{background:var(--navy-mid)}
+.btn-gold{background:var(--gold);color:#fff;border-color:var(--gold)}
+.btn-gold:hover{background:#a07820}
+.btn-speak{background:transparent;color:var(--navy);border-color:var(--border);font-size:13px;padding:11px 16px}
+.btn-speak.listening{background:rgba(184,145,42,0.1);border-color:var(--gold);color:var(--gold);animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(184,145,42,0.2)}50%{box-shadow:0 0 0 8px rgba(184,145,42,0)}}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;justify-content:center}
+.chip{font-size:12px;padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:var(--cream);color:var(--text-muted);cursor:pointer;transition:all 0.15s;font-weight:500}
+.chip:hover{border-color:var(--navy);color:var(--navy);background:var(--navy-light)}
+
+/* Voice status */
+.voice-status{font-size:12px;color:var(--gold);margin-top:8px;min-height:18px;text-align:left}
+
+/* Status + filters */
+.status-row{min-height:28px;margin-bottom:10px}
+.status{font-size:13px;color:var(--text-muted)}
+.filters-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.filter-tag{font-size:12px;padding:4px 12px;border-radius:20px;font-weight:500;display:inline-flex;align-items:center;gap:5px}
+.ft-loc{background:var(--navy-light);color:var(--navy)}
+.ft-price{background:var(--gold-light);color:#7a5c10}
+.ft-bhk{background:#f0edf8;color:#4a3580}
+.ft-am{background:#eef4f0;color:#2d6645}
+.ft-label{font-size:12px;color:var(--text-light);margin-right:4px}
+
+/* Follow-up */
+.followup{background:var(--gold-light);border:1px solid #dcc88a;border-radius:10px;padding:12px 16px;font-size:13px;color:#6b4c0a;display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.followup-btn{margin-left:auto;font-size:12px;padding:5px 14px;background:var(--gold);color:#fff;border:none;border-radius:6px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;white-space:nowrap}
+
+/* Grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
+
+/* Skeleton */
+.skeleton-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.skel-img{height:168px;background:linear-gradient(90deg,var(--cream-dark) 25%,var(--cream) 50%,var(--cream-dark) 75%);background-size:200% 100%;animation:shimmer 1.4s infinite}
+.skel-body{padding:14px 16px}
+.skel-line{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--cream-dark) 25%,var(--cream) 50%,var(--cream-dark) 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;margin-bottom:10px}
+.skel-line.w60{width:60%}
+.skel-line.w80{width:80%}
+.skel-line.w40{width:40%}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* Card */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:all 0.2s;position:relative}
+.card:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(15,32,68,0.12);border-color:var(--border-strong)}
+.card.compare-sel{border:2px solid var(--gold)}
+.card-img{width:100%;height:168px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.card-img-inner{text-align:center;color:rgba(255,255,255,0.75);font-size:12px;font-weight:500;letter-spacing:0.04em}
+.card-img-inner svg{display:block;margin:0 auto 6px;opacity:0.75}
+.vr-pill{position:absolute;top:10px;left:10px;background:rgba(15,32,68,0.6);color:#fff;font-size:10px;padding:3px 10px;border-radius:20px;font-weight:500;letter-spacing:0.05em;backdrop-filter:blur(4px)}
+.match-score{position:absolute;top:10px;right:10px;font-size:11px;padding:3px 10px;border-radius:20px;font-weight:600;letter-spacing:0.02em}
+.score-best{background:var(--gold);color:#fff}
+.score-great{background:rgba(255,255,255,0.92);color:var(--navy)}
+.score-good{background:rgba(255,255,255,0.75);color:var(--text-muted)}
+.match-badge{position:absolute;bottom:0;left:0;right:0;background:rgba(15,32,68,0.85);color:#c8d8f0;font-size:11px;padding:7px 12px;line-height:1.5;backdrop-filter:blur(4px)}
+.card-body{padding:14px 16px}
+.card-title{font-size:15px;font-weight:600;margin-bottom:3px;color:var(--navy)}
+.card-loc{font-size:12px;color:var(--text-muted);margin-bottom:8px;display:flex;align-items:center;gap:5px}
+.card-price{font-size:22px;font-weight:700;color:#3d2800;margin-bottom:6px;font-family:'Cormorant Garamond',serif}
+.card-meta{display:flex;gap:14px;font-size:12px;color:var(--text-muted);margin-bottom:12px;align-items:center}
+.card-meta span{display:flex;align-items:center;gap:4px}
+.card-actions{display:flex;gap:8px}
+.card-actions .btn{flex:1;justify-content:center;font-size:12px;padding:8px 10px}
+.cmp-btn{color:var(--navy);border-color:var(--border)}
+.cmp-btn:hover,.cmp-btn.active{background:var(--gold-light);border-color:var(--gold);color:#7a5c10}
+
+/* Empty state */
+.empty-state{text-align:center;padding:56px 24px;color:var(--text-muted);grid-column:1/-1}
+.empty-state svg{display:block;margin:0 auto 16px;opacity:0.25}
+.empty-state h3{font-size:16px;font-weight:500;color:var(--text);margin-bottom:8px}
+.empty-state p{font-size:13px;line-height:1.6;max-width:320px;margin:0 auto 16px}
+.empty-state .suggestions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.empty-state .sug-chip{font-size:12px;padding:5px 14px;border-radius:20px;border:1px solid var(--border);background:var(--cream);color:var(--text-muted);cursor:pointer}
+.empty-state .sug-chip:hover{border-color:var(--navy);color:var(--navy)}
+
+/* Loading dots */
+.dots{display:inline-flex;gap:4px;align-items:center}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--navy);animation:dotPop 1.2s infinite;display:block;font-style:normal}
+.dots i:nth-child(2){animation-delay:0.2s}
+.dots i:nth-child(3){animation-delay:0.4s}
+@keyframes dotPop{0%,80%,100%{opacity:0.2}40%{opacity:1}}
+
+/* Modal */
+.overlay{position:fixed;inset:0;background:rgba(8,18,40,0.55);display:flex;align-items:center;justify-content:center;z-index:200;padding:20px}
+.modal{background:var(--card);border-radius:var(--radius);border:1px solid var(--border);width:100%;max-width:520px;max-height:85vh;overflow-y:auto;box-shadow:0 24px 64px rgba(15,32,68,0.18)}
+.modal-head{padding:20px 22px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start}
+.modal-title{font-size:18px;font-weight:600;color:var(--navy);font-family:'Cormorant Garamond',serif}
+.modal-sub{font-size:13px;color:var(--text-muted);margin-top:3px;display:flex;align-items:center;gap:6px}
+.close-btn{border:none;background:none;font-size:22px;cursor:pointer;color:var(--text-muted);line-height:1;padding:2px 6px}
+.close-btn:hover{color:var(--text)}
+.modal-body{padding:20px 22px}
+.sec-label{font-size:11px;font-weight:600;letter-spacing:0.09em;color:var(--text-light);text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.ai-box{background:var(--gold-light);border:1px solid #dcc88a;border-left:3px solid var(--gold);border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.75;color:#4a3200;margin-bottom:18px}
+.amenity-list{display:flex;flex-wrap:wrap;gap:8px}
+.amenity-tag{font-size:12px;padding:5px 13px;border-radius:20px;background:var(--cream);color:var(--text-muted);border:1px solid var(--border);display:flex;align-items:center;gap:5px}
+
+/* Compare panel */
+.compare-panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;margin-top:24px;box-shadow:var(--shadow)}
+.compare-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.compare-head h3{font-size:16px;font-weight:600;color:var(--navy);font-family:'Cormorant Garamond',serif;display:flex;align-items:center;gap:8px}
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.compare-col{border-radius:10px;padding:16px;border:1.5px solid var(--border);position:relative}
+.compare-col.a{border-color:var(--navy)}
+.compare-col.b{border-color:var(--gold)}
+.compare-col-title{font-size:14px;font-weight:600;margin-bottom:14px;font-family:'Cormorant Garamond',serif}
+.compare-col.a .compare-col-title{color:var(--navy)}
+.compare-col.b .compare-col-title{color:var(--gold)}
+.winner-badge{font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px;margin-left:8px;vertical-align:middle;letter-spacing:0.04em}
+.winner-value{background:var(--gold);color:#fff}
+.winner-match{background:var(--navy);color:#fff}
+.cmp-row{margin-bottom:12px}
+.cmp-label{font-size:11px;color:var(--text-light);margin-bottom:3px;text-transform:uppercase;letter-spacing:0.05em;display:flex;align-items:center;gap:5px}
+.cmp-val{font-size:13px;font-weight:500;color:var(--text)}
+.cmp-highlight{color:var(--gold);font-weight:600}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <span class="logo">360 <span>Ghar</span></span>
+    <span class="logo-tag">AI · VR · Real Estate</span>
+  </div>
+</div>
+
+<div class="main">
+  <div class="search-hero">
+    <h1>Your next chapter starts with <em>one search.</em></h1>
+    <div class="search-wrap">
+      <div class="search-row">
+        <input class="search-input" id="searchInput"
+          placeholder='e.g. "2BHK in Sector 50 under 80 lakhs, near a school, good sunlight"'/>
+        <button class="btn btn-speak" id="speakBtn" onclick="toggleVoice()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          <span id="speakLabel">Voice</span>
+        </button>
+        <button class="btn btn-primary" onclick="doSearch()">Search</button>
+      </div>
+      <div class="voice-status" id="voiceStatus"></div>
+      <div class="chips">
+        <span class="chip" onclick="useChip('2BHK in Sector 50 under 80 lakhs near school good sunlight')">2BHK · Sector 50 · School</span>
+        <span class="chip" onclick="useChip('3BHK DLF Phase 3 with gym and pool under 1.5 crore')">3BHK · DLF · Gym & Pool</span>
+        <span class="chip" onclick="useChip('affordable 1BHK Sohna Road good metro connectivity')">1BHK · Budget · Metro</span>
+        <span class="chip" onclick="useChip('4BHK luxury Golf Course Road with pool and panoramic view')">Luxury · Golf Course</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="status-row"><div class="status" id="status">Enter a search query or tap a suggestion above.</div></div>
+  <div class="filters-bar" id="filtersBar" style="display:none"></div>
+  <div id="followupBar" style="display:none"></div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="compare-panel" id="comparePanel" style="display:none">
+    <div class="compare-head">
+      <h3>
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Side-by-side comparison
+      </h3>
+      <button class="btn" onclick="clearCompare()" style="font-size:12px;padding:6px 14px">Clear</button>
+    </div>
+    <div class="compare-grid" id="compareGrid"></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" style="display:none" onclick="handleOverlayClick(event)">
+  <div class="modal" id="modal">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="mTitle"></div>
+        <div class="modal-sub" id="mSub"></div>
+      </div>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="sec-label">
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        AI match summary
+      </div>
+      <div class="ai-box" id="aiBox"><div class="dots"><i></i><i></i><i></i></div></div>
+      <div class="sec-label">
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+        Amenities
+      </div>
+      <div class="amenity-list" id="amenityList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const PROPERTIES = [
+  {id:1,bhk:"2BHK",area:1150,sector:"Sector 50",price:78,label:"₹78 Lakhs",bg:"#1a3a5c",amenities:["School nearby","East-facing","Modular kitchen","Power backup"],tags:["school","sunlight","east-facing"],desc:"Bright east-facing flat with modular kitchen in a prime Sector 50 location."},
+  {id:2,bhk:"3BHK",area:1680,sector:"DLF Phase 3",price:145,label:"₹1.45 Cr",bg:"#2c2060",amenities:["Gym","Covered parking","Swimming pool","Club house"],tags:["gym","pool","parking","luxury"],desc:"Premium society with world-class amenities in DLF Phase 3."},
+  {id:3,bhk:"1BHK",area:620,sector:"Sohna Road",price:38,label:"₹38 Lakhs",bg:"#1a4a3a",amenities:["Metro 600m","24/7 security","Power backup","Market nearby"],tags:["metro","affordable","connectivity","security"],desc:"Affordable starter home with great metro connectivity on Sohna Road."},
+  {id:4,bhk:"4BHK",area:2800,sector:"Golf Course Road",price:320,label:"₹3.2 Cr",bg:"#3a1a0a",amenities:["Rooftop pool","Club house","Panoramic view","Gym","Concierge"],tags:["luxury","pool","view","gym"],desc:"Ultra-luxury penthouse-style apartment with panoramic Golf Course views."},
+  {id:5,bhk:"2BHK",area:1050,sector:"Sector 57",price:65,label:"₹65 Lakhs",bg:"#0d3d2e",amenities:["School nearby","Park facing","Vastu compliant","Kids play area"],tags:["school","park","vastu","family"],desc:"Vastu-compliant flat facing a lush green park with school nearby."},
+  {id:6,bhk:"3BHK",area:1900,sector:"Sector 82",price:95,label:"₹95 Lakhs",bg:"#1e1e50",amenities:["Expressway access","Gym","Kids play area","CCTV"],tags:["connectivity","gym","family","expressway"],desc:"Spacious family flat near NH-48 expressway with all key amenities."},
+  {id:7,bhk:"2BHK",area:1200,sector:"Sector 48",price:82,label:"₹82 Lakhs",bg:"#3a2010",amenities:["South-facing","Garden view","Modular kitchen","Hospital 500m"],tags:["sunlight","garden","hospital","south-facing"],desc:"Sun-drenched south-facing flat with private garden views."},
+  {id:8,bhk:"1BHK",area:550,sector:"New Palam Vihar",price:29,label:"₹29 Lakhs",bg:"#1a3a1a",amenities:["Budget-friendly","Market nearby","Ground floor","Parking"],tags:["affordable","market","budget"],desc:"Best value 1BHK in the budget segment with dedicated parking."},
+  {id:9,bhk:"3BHK",area:2100,sector:"DLF City Phase 5",price:215,label:"₹2.15 Cr",bg:"#2a1a00",amenities:["Private terrace","Golf view","Gym","Concierge","Smart home"],tags:["luxury","terrace","golf","smart"],desc:"Exclusive golf-facing residence with concierge and smart home tech."},
+  {id:10,bhk:"2BHK",area:990,sector:"Sector 67",price:55,label:"₹55 Lakhs",bg:"#1a0a30",amenities:["Metro 400m","School nearby","Pet-friendly","Power backup"],tags:["metro","school","pets","connectivity"],desc:"Pet-friendly society just 400m from metro station with school nearby."},
+  {id:11,bhk:"4BHK",area:3200,sector:"Sector 42",price:420,label:"₹4.2 Cr",bg:"#0a2a1a",amenities:["Smart home","Rooftop pool","Branded fittings","Private lift","Gym"],tags:["ultra-luxury","smart","pool","premium"],desc:"Smart home enabled ultra-luxury residence with private lift and rooftop pool."},
+  {id:12,bhk:"2BHK",area:1100,sector:"Sushant Lok",price:72,label:"₹72 Lakhs",bg:"#0c2a3a",amenities:["Quiet locality","HUDA market 200m","Peaceful","Park nearby"],tags:["peaceful","market","quiet","park"],desc:"Serene residential enclave near HUDA market with park access."},
+];
+
+const OR_KEY = "";
+const OR_MODEL = "meta-llama/llama-3-8b-instruct:free";
+
+let currentQuery = "";
+let parsedFilters = null;
+let filteredProps = [];
+let compareList = [];
+let recog = null;
+let isListening = false;
+
+// ─── VOICE ───────────────────────────────────────────────────────────────────
+function toggleVoice(){
+  const SpeechAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SpeechAPI){ alert("Voice search isn't supported in this browser. Please use Chrome."); return; }
+  if(isListening){ recog && recog.stop(); return; }
+  recog = new SpeechAPI();
+  recog.lang = "en-IN";
+  recog.interimResults = true;
+  recog.onstart = () => {
+    isListening = true;
+    document.getElementById("speakBtn").classList.add("listening");
+    document.getElementById("speakLabel").textContent = "Listening...";
+    document.getElementById("voiceStatus").textContent = "Listening — speak your property query";
+  };
+  recog.onresult = (e) => {
+    let interim = "";
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      if(e.results[i].isFinal) document.getElementById("searchInput").value = e.results[i][0].transcript;
+      else interim = e.results[i][0].transcript;
+    }
+    if(interim) document.getElementById("searchInput").value = interim;
+  };
+  recog.onend = () => {
+    isListening = false;
+    document.getElementById("speakBtn").classList.remove("listening");
+    document.getElementById("speakLabel").textContent = "Voice";
+    document.getElementById("voiceStatus").textContent = "";
+    const v = document.getElementById("searchInput").value.trim();
+    if(v) doSearch();
+  };
+  recog.onerror = () => {
+    isListening = false;
+    document.getElementById("speakBtn").classList.remove("listening");
+    document.getElementById("speakLabel").textContent = "Voice";
+    document.getElementById("voiceStatus").textContent = "";
+  };
+  recog.start();
+}
+
+// ─── SEARCH ──────────────────────────────────────────────────────────────────
+function useChip(q){ document.getElementById("searchInput").value = q; doSearch(); }
+
+async function doSearch(){
+  const q = document.getElementById("searchInput").value.trim();
+  if(!q){ setStatus("Please enter a search query."); return; }
+  currentQuery = q;
+  compareList = [];
+  document.getElementById("comparePanel").style.display = "none";
+  document.getElementById("filtersBar").style.display = "none";
+  document.getElementById("followupBar").style.display = "none";
+  showSkeletons();
+  setStatus('<div class="dots"><i></i><i></i><i></i></div> Parsing your query with AI…');
+  try {
+    parsedFilters = await parseQuery(q);
+    showFilters(parsedFilters);
+    filteredProps = filterAndRank(PROPERTIES, parsedFilters);
+    renderGrid(filteredProps, parsedFilters);
+    setStatus(`Found <strong>${filteredProps.length}</strong> propert${filteredProps.length===1?"y":"ies"} matching your search.`);
+    showFollowup(q, parsedFilters);
+  } catch(err){
+    parsedFilters = mockParse(q);
+    filteredProps = filterAndRank(PROPERTIES, parsedFilters);
+    renderGrid(filteredProps, parsedFilters);
+    setStatus(`Showing ${filteredProps.length} properties.`);
+  }
+}
+
+function showSkeletons(){
+  const grid = document.getElementById("grid");
+  grid.innerHTML = Array(6).fill(0).map(()=>`
+    <div class="skeleton-card">
+      <div class="skel-img"></div>
+      <div class="skel-body">
+        <div class="skel-line w80"></div>
+        <div class="skel-line w60"></div>
+        <div class="skel-line w40"></div>
+      </div>
+    </div>`).join("");
+}
+
+// ─── QUERY PARSING ───────────────────────────────────────────────────────────
+async function parseQuery(q){
+  if(!OR_KEY) return mockParse(q);
+  const prompt = `You are a real estate AI for Gurgaon, India. Parse this natural language property query into structured JSON filters.
+
+Query: "${q}"
+
+Return ONLY valid JSON, no markdown, no explanation:
+{
+  "bhk": "1BHK" or "2BHK" or "3BHK" or "4BHK" or null,
+  "maxPrice": <number in lakhs or null>,
+  "minPrice": <number in lakhs or null>,
+  "location": "<sector/area name>" or null,
+  "amenities": ["list of desired amenities like gym, pool, school, parking"],
+  "preferences": ["sunlight", "garden", "quiet", "vastu", "metro" etc],
+  "budget_tier": "affordable" or "mid" or "premium" or "luxury" or null
+}
+Note: 1 crore = 100 lakhs.`;
+  const res = await fetch("https://openrouter.ai/api/v1/chat/completions",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+OR_KEY,"HTTP-Referer":"https://360ghar.com","X-Title":"360 Ghar"},
+    body:JSON.stringify({model:OR_MODEL,max_tokens:300,temperature:0.1,messages:[{role:"user",content:prompt}]})
+  });
+  if(!res.ok) throw new Error("API error");
+  const data = await res.json();
+  const raw = data.choices[0].message.content.replace(/```json|```/g,"").trim();
+  return JSON.parse(raw);
+}
+
+function mockParse(q){
+  const ql = q.toLowerCase();
+  const f = {bhk:null,maxPrice:null,minPrice:null,location:null,amenities:[],preferences:[],budget_tier:null};
+  const bhkM = ql.match(/(\d)[\s-]?bhk/);
+  if(bhkM) f.bhk = bhkM[1]+"BHK";
+  const priceM = ql.match(/(?:under|below|within|upto?)\s+(?:rs\.?\s*)?(\d+(?:\.\d+)?)\s*(lakh|crore|cr|l)\b/i);
+  if(priceM){ let v=parseFloat(priceM[1]); if(priceM[2].match(/crore|cr/i)) v*=100; f.maxPrice=v; }
+  const areas=[["sector 50","Sector 50"],["sector 57","Sector 57"],["sector 48","Sector 48"],["sector 67","Sector 67"],["sector 82","Sector 82"],["sector 42","Sector 42"],["dlf phase 3","DLF Phase 3"],["dlf city phase 5","DLF City Phase 5"],["dlf phase 5","DLF City Phase 5"],["golf course","Golf Course Road"],["sohna road","Sohna Road"],["sushant lok","Sushant Lok"],["new palam","New Palam Vihar"]];
+  for(const [k,v] of areas){ if(ql.includes(k)){f.location=v;break;} }
+  if(ql.match(/school|dps|ryan/)) f.amenities.push("school");
+  if(ql.match(/gym|fitness/)) f.amenities.push("gym");
+  if(ql.match(/pool|swimming/)) f.amenities.push("pool");
+  if(ql.match(/metro|subway/)) f.amenities.push("metro");
+  if(ql.match(/parking|car park/)) f.amenities.push("parking");
+  if(ql.match(/park|garden|green/)) f.preferences.push("park");
+  if(ql.match(/sunlight|south.facing|east.facing|bright|natural light/)) f.preferences.push("sunlight");
+  if(ql.match(/quiet|peaceful|serene|calm/)) f.preferences.push("quiet");
+  if(ql.match(/vastu/)) f.preferences.push("vastu");
+  if(ql.match(/luxury|premium|high.end|lavish/)) f.budget_tier="luxury";
+  else if(ql.match(/affordable|budget|cheap|low cost/)) f.budget_tier="affordable";
+  return f;
+}
+
+// ─── FILTERING + RANKING ─────────────────────────────────────────────────────
+function scoreOf(p, f){
+  if(!f) return 0;
+  let s = 0;
+  (f.amenities||[]).forEach(a => {
+    if(p.tags.some(t=>t.includes(a.toLowerCase())) || p.amenities.some(am=>am.toLowerCase().includes(a.toLowerCase()))) s+=3;
+  });
+  (f.preferences||[]).forEach(pref => {
+    const pk = pref.toLowerCase();
+    if(p.tags.some(t=>t.includes(pk)) || p.amenities.some(am=>am.toLowerCase().includes(pk))) s+=2;
+    if(pk==="sunlight" && p.amenities.some(am=>am.toLowerCase().includes("facing"))) s+=2;
+    if(pk==="park" && p.amenities.some(am=>am.toLowerCase().match(/park|garden|green/))) s+=2;
+  });
+  if(f.budget_tier==="luxury" && p.price>150) s+=4;
+  if(f.budget_tier==="affordable" && p.price<50) s+=4;
+  if(f.budget_tier==="mid" && p.price>=50 && p.price<=120) s+=4;
+  return s;
+}
+
+function filterAndRank(props, f){
+  if(!f) return props;
+  let results = props.filter(p => {
+    if(f.bhk && p.bhk!==f.bhk) return false;
+    if(f.maxPrice && p.price>f.maxPrice) return false;
+    if(f.minPrice && p.price<f.minPrice) return false;
+    if(f.location){
+      const loc = f.location.toLowerCase().replace(/sector /,"").trim();
+      if(!p.sector.toLowerCase().includes(loc)) return false;
+    }
+    return true;
+  });
+  results.sort((a,b)=>scoreOf(b,f)-scoreOf(a,f));
+  return results;
+}
+
+// ─── MATCH REASON ─────────────────────────────────────────────────────────────
+function getMatchReason(p, f){
+  if(!f) return p.desc;
+  const hits = [];
+  (f.amenities||[]).forEach(a => {
+    const ak = a.toLowerCase();
+    if(ak==="school" && p.amenities.some(am=>am.toLowerCase().includes("school"))) hits.push("School nearby as you wanted");
+    else if(ak==="gym" && p.amenities.some(am=>am.toLowerCase().includes("gym"))) hits.push("Has gym access");
+    else if(ak==="pool" && p.amenities.some(am=>am.toLowerCase().match(/pool|swimming/))) hits.push("Swimming pool included");
+    else if(ak==="metro" && p.amenities.some(am=>am.toLowerCase().includes("metro"))) hits.push("Metro connectivity");
+    else if(ak==="parking" && p.amenities.some(am=>am.toLowerCase().includes("parking"))) hits.push("Covered parking available");
+  });
+  (f.preferences||[]).forEach(pref => {
+    const pk = pref.toLowerCase();
+    if(pk==="sunlight"){const found=p.amenities.find(am=>am.toLowerCase().includes("facing"));if(found) hits.push(found+" — great natural light");}
+    if((pk==="park"||pk==="garden")&&p.amenities.some(am=>am.toLowerCase().match(/park|garden|green/))) hits.push("Park or garden views");
+    if((pk==="quiet"||pk==="peaceful")&&p.amenities.some(am=>am.toLowerCase().match(/quiet|peaceful|serene/))) hits.push("Quiet, peaceful locality");
+    if(pk==="vastu"&&p.amenities.some(am=>am.toLowerCase().includes("vastu"))) hits.push("Vastu compliant");
+    if(pk==="metro"&&p.amenities.some(am=>am.toLowerCase().includes("metro"))) hits.push("Metro connectivity");
+  });
+  if(f.budget_tier==="luxury"&&p.price>150) hits.push("Matches your luxury preference");
+  if(f.budget_tier==="affordable"&&p.price<50) hits.push("Within your budget range");
+  const unique=[...new Set(hits)].slice(0,2);
+  if(unique.length) return unique.join(" · ");
+  if(f.maxPrice&&p.price<=f.maxPrice) return `Within ₹${f.maxPrice}L budget · ${p.desc.split(".")[0]}`;
+  return p.desc;
+}
+
+function getScoreLabel(p, f, idx){
+  if(!f) return null;
+  const s = scoreOf(p, f);
+  if(idx===0 && s>0) return {label:"Best Match", cls:"score-best"};
+  if(s>=4) return {label:"Great Fit", cls:"score-great"};
+  if(s>=2) return {label:"Good Match", cls:"score-good"};
+  return null;
+}
+
+// ─── UI HELPERS ──────────────────────────────────────────────────────────────
+function setStatus(html){ document.getElementById("status").innerHTML = html; }
+
+function showFilters(f){
+  if(!f) return;
+  const bar = document.getElementById("filtersBar");
+  let html = '<span class="ft-label">Parsed:</span>';
+  if(f.bhk) html+=`<span class="filter-tag ft-bhk">${f.bhk}</span>`;
+  if(f.location) html+=`<span class="filter-tag ft-loc">${f.location}</span>`;
+  if(f.maxPrice) html+=`<span class="filter-tag ft-price">Under ₹${f.maxPrice}L</span>`;
+  (f.amenities||[]).forEach(a=>{ html+=`<span class="filter-tag ft-am">${a}</span>`; });
+  (f.preferences||[]).forEach(p=>{ html+=`<span class="filter-tag ft-am">${p}</span>`; });
+  bar.innerHTML = html;
+  bar.style.display = "flex";
+}
+
+function showFollowup(q, f){
+  const ql = q.toLowerCase();
+  const bar = document.getElementById("followupBar");
+  let msg="", suggestion="";
+  if(ql.includes("sector 50")&&(f.amenities||[]).includes("school")){
+    msg="Did you mean near DPS Sector 45 or Ryan International specifically?";
+    suggestion="2BHK in Sector 50 near DPS Sector 45 under 80 lakhs";
+  } else if(f.maxPrice&&f.maxPrice<40&&!f.bhk){
+    msg="For under ₹40L in Gurgaon, 1BHK units are most available. Search 1BHK?";
+    suggestion="1BHK under 40 lakhs Gurgaon good connectivity";
+  } else if(ql.includes("golf course")&&!ql.match(/3bhk|4bhk/)){
+    msg="Golf Course Road mostly has 3BHK+ premium units. Explore those?";
+    suggestion="3BHK Golf Course Road Gurgaon luxury under 3 crore";
+  } else if(ql.includes("sector 57")&&!f.bhk){
+    msg="Sector 57 has excellent 2BHK options with parks. Filter by 2BHK?";
+    suggestion="2BHK in Sector 57 park facing under 70 lakhs";
+  }
+  if(msg){
+    bar.innerHTML = `<div class="followup">Did you mean: <span style="font-weight:500">${msg}</span><button class="followup-btn" onclick="useChip('${suggestion}')">Search this</button></div>`;
+    bar.style.display = "block";
+  }
+}
+
+// ─── GRID RENDER ─────────────────────────────────────────────────────────────
+function renderGrid(props, f){
+  const grid = document.getElementById("grid");
+  if(!props.length){
+    const suggestions = [];
+    if(f&&f.maxPrice) suggestions.push(`<span class="sug-chip" onclick="useChip('${(f.bhk||'2BHK')} in ${f.location||'Gurgaon'}')">${f.bhk||'2BHK'} in ${f.location||'Gurgaon'} — no price limit</span>`);
+    if(f&&f.bhk) suggestions.push(`<span class="sug-chip" onclick="useChip('properties in ${f.location||'Gurgaon'} under ${(f.maxPrice||100)} lakhs')">Any BHK in ${f.location||'Gurgaon'} under ₹${f.maxPrice||100}L</span>`);
+    grid.innerHTML = `<div class="empty-state">
+      <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <h3>No exact matches found</h3>
+      <p>Try removing the price limit, broadening the location, or changing the BHK type.</p>
+      ${suggestions.length?`<div class="suggestions">${suggestions.join("")}</div>`:""}
+    </div>`;
+    return;
+  }
+  grid.innerHTML = props.map((p,idx) => {
+    const reason = getMatchReason(p, f);
+    const inCmp = compareList.includes(p.id);
+    const badge = getScoreLabel(p, f, idx);
+    return `<div class="card${inCmp?" compare-sel":""}" id="card-${p.id}">
+      <div class="card-img" style="background:${p.bg}">
+        <div class="card-img-inner">
+          <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+          360° VR Tour
+        </div>
+        <div class="vr-pill">VR Ready</div>
+        ${badge?`<div class="match-score ${badge.cls}">${badge.label}</div>`:""}
+        <div class="match-badge">${reason}</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">${p.bhk} · ${p.sector}</div>
+        <div class="card-loc">
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          ${p.sector}, Gurgaon
+        </div>
+        <div class="card-price">${p.label}</div>
+        <div class="card-meta">
+          <span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+            ${p.area} sq ft
+          </span>
+          <span>${p.amenities.slice(0,2).join(" · ")}</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn" onclick="openModal(${p.id})" style="gap:5px">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            AI Summary
+          </button>
+          <button class="btn cmp-btn${inCmp?" active":""}" onclick="toggleCompare(${p.id})" style="gap:5px">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            ${inCmp?"Remove":"Compare"}
+          </button>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+// ─── MODAL ───────────────────────────────────────────────────────────────────
+async function openModal(id){
+  const p = PROPERTIES.find(x=>x.id===id);
+  document.getElementById("overlay").style.display = "flex";
+  document.getElementById("mTitle").textContent = `${p.bhk} · ${p.sector}`;
+  document.getElementById("mSub").innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg> ${p.label} · ${p.area} sq ft · Gurgaon`;
+  document.getElementById("aiBox").innerHTML = '<div class="dots"><i></i><i></i><i></i></div>';
+  document.getElementById("amenityList").innerHTML = p.amenities.map(a=>`<span class="amenity-tag"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>${a}</span>`).join("");
+  const summary = await getAISummary(p, currentQuery);
+  document.getElementById("aiBox").textContent = summary;
+}
+
+async function getAISummary(p, q){
+  if(!OR_KEY){
+    const reason = getMatchReason(p, parsedFilters);
+    return `This ${p.bhk} in ${p.sector} is a strong match for your search${q?` for "${q.slice(0,55)}…"`:""} — ${p.desc.toLowerCase()} Key highlights include ${p.amenities.slice(0,3).join(", ")}, making it well-suited to your requirements.`;
+  }
+  try {
+    const prompt = `You are a helpful real estate assistant for 360 Ghar, a Gurgaon-based property platform.
+User's search query: "${q}"
+Write a warm, personalised 2-3 sentence summary explaining why this property is a great match. Reference their query specifically. Be helpful and natural — no bullet points, no generic filler.
+Property:
+- Type: ${p.bhk}, ${p.area} sq ft
+- Location: ${p.sector}, Gurgaon
+- Price: ${p.label}
+- Amenities: ${p.amenities.join(", ")}
+- Notes: ${p.desc}`;
+    const res = await fetch("https://openrouter.ai/api/v1/chat/completions",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+OR_KEY,"HTTP-Referer":"https://360ghar.com","X-Title":"360 Ghar"},
+      body:JSON.stringify({model:OR_MODEL,max_tokens:200,temperature:0.7,messages:[{role:"user",content:prompt}]})
+    });
+    if(!res.ok) throw new Error("API error");
+    const data = await res.json();
+    return data.choices[0].message.content.trim();
+  } catch(e){
+    return `This ${p.bhk} in ${p.sector} is well-suited to your search. ${p.desc} With ${p.amenities.slice(0,3).join(", ")} on offer, it closely matches what you're looking for.`;
+  }
+}
+
+function closeModal(){ document.getElementById("overlay").style.display = "none"; }
+function handleOverlayClick(e){ if(e.target===document.getElementById("overlay")) closeModal(); }
+
+// ─── COMPARE ─────────────────────────────────────────────────────────────────
+function toggleCompare(id){
+  const idx = compareList.indexOf(id);
+  if(idx===-1){
+    if(compareList.length>=2){ alert("You can compare up to 2 properties at a time."); return; }
+    compareList.push(id);
+  } else {
+    compareList.splice(idx,1);
+  }
+  renderGrid(filteredProps, parsedFilters);
+  if(compareList.length===2) renderCompare();
+  else document.getElementById("comparePanel").style.display = "none";
+}
+
+function renderCompare(){
+  const [a,b] = compareList.map(id=>PROPERTIES.find(p=>p.id===id));
+  const sa = scoreOf(a, parsedFilters);
+  const sb = scoreOf(b, parsedFilters);
+  const betterMatch = sa>=sb ? "a" : "b";
+  const betterValue = a.price<=b.price ? "a" : "b";
+
+  const rows = [
+    {label:"Price", va:a.label, vb:b.label, winner: betterValue, winnerLabel:"Better value"},
+    {label:"Type", va:a.bhk, vb:b.bhk, winner:null},
+    {label:"Area", va:a.area+" sq ft", vb:b.area+" sq ft", winner: a.area>=b.area?"a":"b", winnerLabel:"More space"},
+    {label:"Location", va:a.sector, vb:b.sector, winner:null},
+    {label:"Amenities", va:a.amenities.slice(0,3).join(", "), vb:b.amenities.slice(0,3).join(", "), winner:null},
+  ];
+
+  document.getElementById("compareGrid").innerHTML = `
+    <div class="compare-col a">
+      <div class="compare-col-title">${a.bhk} · ${a.sector}
+        ${betterMatch==="a"?'<span class="winner-badge winner-match">Closer match</span>':""}
+      </div>
+      ${rows.map(r=>`<div class="cmp-row">
+        <div class="cmp-label">${r.label}</div>
+        <div class="cmp-val${r.winner==="a"?" cmp-highlight":""}">${r.va}${r.winner==="a"&&r.winnerLabel?` <span class="winner-badge winner-value">${r.winnerLabel}</span>`:""}</div>
+      </div>`).join("")}
+    </div>
+    <div class="compare-col b">
+      <div class="compare-col-title">${b.bhk} · ${b.sector}
+        ${betterMatch==="b"?'<span class="winner-badge winner-match">Closer match</span>':""}
+      </div>
+      ${rows.map(r=>`<div class="cmp-row">
+        <div class="cmp-label">${r.label}</div>
+        <div class="cmp-val${r.winner==="b"?" cmp-highlight":""}">${r.vb}${r.winner==="b"&&r.winnerLabel?` <span class="winner-badge winner-value">${r.winnerLabel}</span>`:""}</div>
+      </div>`).join("")}
+    </div>`;
+
+  const panel = document.getElementById("comparePanel");
+  panel.style.display = "block";
+  setTimeout(()=>panel.scrollIntoView({behavior:"smooth",block:"nearest"}),100);
+}
+
+function clearCompare(){
+  compareList = [];
+  renderGrid(filteredProps, parsedFilters);
+  document.getElementById("comparePanel").style.display = "none";
+}
+</script>
+</body>
+</html>
